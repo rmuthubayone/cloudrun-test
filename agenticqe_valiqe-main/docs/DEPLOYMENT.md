@@ -44,12 +44,10 @@ its password, or a Claude API key, goes in a git-ignored `.env` file. The trial 
 `QE_DATABASE_URL` is set there. The images are not built in the repository's automated checks; a test runs the
 portal's command and the compose file's settings through the start-up check, so the two cannot drift apart.
 
-For Cloud Build, make the required `selfheal` repository available as a sibling of `agenticqe_valiqe-main` in the
-build workspace, then run the Docker step from `agenticqe_valiqe-main` with BuildKit enabled and
-`docker build --build-context selfheal=../selfheal --target portal -t IMAGE_URI .`. The worker image uses
-`--target worker` instead. The Dockerfile's ordinary `COPY` sources are relative to this application-directory
-context; `selfheal` is supplied separately as a named context. A plain `docker build .` omits that named context and
-causes Docker to try pulling an image named `selfheal`.
+The Dockerfile's selfheal copy is temporarily commented out to test image builds without the separate repository.
+This can allow the image build to complete, but the application requires selfheal at runtime and will not operate
+correctly until it is restored. To enable it, uncomment the copy and provide the repository as a named build context
+(`selfheal=../selfheal`) to both images (or Cloud Build's Docker command).
 
 ## Workers
 Start `python -m qeip worker --data <the portal's data folder>` after turning "This server runs the jobs" off. A worker

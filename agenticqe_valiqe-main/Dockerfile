@@ -21,11 +21,9 @@ COPY requirements-lock-hashes.txt ./
 RUN pip install --require-hashes -r requirements-lock-hashes.txt
 COPY agent ./agent
 COPY VERSION ./
-# self-healing is required (NEW-83): its own repository, never from an index. Supply it with
-# --build-context selfheal=../selfheal (Cloud Build: enable BuildKit and pass the same flag).
-# It lands at /selfheal, where the setting selfheal.folder (default ../selfheal from /app) finds it.
-# Only the package: its .git, spike, tests and examples stay out of the image.
-##COPY --from=selfheal selfheal /selfheal/selfheal
+# Temporarily omit self-healing to test the image build without that repository.
+# Restore this copy when the selfheal source is available; the running app requires it:
+# COPY --from=selfheal selfheal /selfheal/selfheal
 RUN useradd --create-home valiqe && mkdir -p /data && chown valiqe /data
 USER valiqe
 VOLUME ["/data"]

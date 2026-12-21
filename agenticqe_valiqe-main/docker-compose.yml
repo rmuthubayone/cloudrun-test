@@ -12,13 +12,11 @@
 # on this machine, change the subnet, the gateway and QEIP_TRUSTED_PROXIES together.
 # Not built or run in the repository's own checks; a test runs the portal's command with these settings through
 # the start-up check (agent/intelligence/tests/test_container_start.py).
-# Self-healing is required (NEW-83): both images use the sibling repository as a named build context.
+# Self-healing is temporarily omitted from the image build; restore its build context with the Dockerfile copy.
 services:
   portal:
     build:
       context: .
-      additional_contexts:
-        selfheal: ../selfheal
       target: portal
     ports:
       - "127.0.0.1:8765:8765"          # this machine only: the gateway below is trusted as its proxy
@@ -32,8 +30,6 @@ services:
   worker:
     build:
       context: .
-      ##additional_contexts:
-      ## selfheal: ../selfheal
       target: worker
     depends_on:
       - portal
