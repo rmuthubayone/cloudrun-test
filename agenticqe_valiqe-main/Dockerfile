@@ -25,7 +25,7 @@ COPY VERSION ./
 # --build-context selfheal=../selfheal (Cloud Build: enable BuildKit and pass the same flag).
 # It lands at /selfheal, where the setting selfheal.folder (default ../selfheal from /app) finds it.
 # Only the package: its .git, spike, tests and examples stay out of the image.
-COPY --from=selfheal selfheal /selfheal/selfheal
+##COPY --from=selfheal selfheal /selfheal/selfheal
 RUN useradd --create-home valiqe && mkdir -p /data && chown valiqe /data
 USER valiqe
 VOLUME ["/data"]

@@ -32,8 +32,8 @@ services:
   worker:
     build:
       context: .
-      additional_contexts:
-        selfheal: ../selfheal
+      ##additional_contexts:
+      ## selfheal: ../selfheal
       target: worker
     depends_on:
       - portal
