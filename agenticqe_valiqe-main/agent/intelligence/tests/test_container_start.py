@@ -108,6 +108,7 @@ class ContainerStart(unittest.TestCase):
     def start(self, environment):
         """run_platform.py with the image's arguments in that environment: 0 when it starts, else the refusal."""
         os.environ.update(environment)
+        os.environ["QEIP_HOME"] = str(self.paths.repo / "container-home")
         started = []
         real = FakeServer.__init__
 
@@ -125,6 +126,7 @@ class ContainerStart(unittest.TestCase):
             self.assertEqual(run_platform.main(compose_admin_line() + ["--password-file", "-"]), 0)
 
     def test_the_documented_first_run_starts_with_the_images_command(self):
+        self.assertEqual(self.image_env["QEIP_HOME"], "/data/home")
         environment = {**self.image_env, **self.portal["environment"]}
         refused, _ = self.start(environment)
         self.assertIn("sign-in", refused, "no administrator yet: the start says so")

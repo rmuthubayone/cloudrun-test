@@ -12,7 +12,7 @@
 # that exports PDFs is built from the worker target (--target worker) with the portal command.
 
 FROM python:3.14-slim AS base
-ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONPATH=/app/agent/intelligence
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONPATH=/app/agent/intelligence QEIP_HOME=/data/home
 WORKDIR /app
 # the hashed lock: pip refuses any package whose file hash differs. No -c here: --require-hashes wants every package
 # pinned in the file, and the lock already pins certifi and setuptools above the floors in pyproject.toml

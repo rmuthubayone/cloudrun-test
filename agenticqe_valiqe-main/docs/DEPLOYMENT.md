@@ -49,6 +49,9 @@ This can allow the image build to complete, but the application requires selfhea
 correctly until it is restored. To enable it, uncomment the copy and provide the repository as a named build context
 (`selfheal=../selfheal`) to both images (or Cloud Build's Docker command).
 
+The container sets `QEIP_HOME=/data/home`: its default `/var/lib/valiqe` is not writable by the non-root image user.
+Keep that path on a writable mounted volume when the installation state must survive instance replacement.
+
 ## Workers
 Start `python -m qeip worker --data <the portal's data folder>` after turning "This server runs the jobs" off. A worker
 claims the oldest queued job it may run (one job per lane at a time, the server-wide limit counted over all workers),
