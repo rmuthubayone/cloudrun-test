@@ -1,8 +1,8 @@
 # BayOne VALIQE: one image, two roles (DEP-06). Not built or run in the repository's own checks.
 #
-#   docker build -f agenticqe_valiqe-main/Dockerfile --target portal -t valiqe-portal .
-#   docker build -f agenticqe_valiqe-main/Dockerfile --target worker -t valiqe-worker .
-#   Run from the folder containing both agenticqe_valiqe-main and selfheal.
+#   docker build --build-context selfheal=../selfheal --target portal -t valiqe-portal .
+#   docker build --build-context selfheal=../selfheal --target worker -t valiqe-worker .
+#   Run from this folder; the required selfheal repository is in the sibling folder ../selfheal.
 #
 # The portal listens on 8765 inside the container, behind a reverse proxy (--behind-proxy, the portal stage below).
 # Its first start needs two things, or it refuses to start and says which: the first administrator (sign-in on),
@@ -17,15 +17,15 @@ WORKDIR /app
 # the hashed lock: pip refuses any package whose file hash differs. No -c here: --require-hashes wants every package
 # pinned in the file, and the lock already pins certifi and setuptools above the floors in pyproject.toml
 # (a test checks that).
-COPY agenticqe_valiqe-main/requirements-lock-hashes.txt ./
+COPY requirements-lock-hashes.txt ./
 RUN pip install --require-hashes -r requirements-lock-hashes.txt
-COPY agenticqe_valiqe-main/agent ./agent
-COPY agenticqe_valiqe-main/VERSION ./
-# self-healing is required (NEW-83): its own repository, never from an index. The build context must contain both
-# repositories (also works with Cloud Build):
+COPY agent ./agent
+COPY VERSION ./
+# self-healing is required (NEW-83): its own repository, never from an index. Supply it with
+# --build-context selfheal=../selfheal (Cloud Build: enable BuildKit and pass the same flag).
 # It lands at /selfheal, where the setting selfheal.folder (default ../selfheal from /app) finds it.
 # Only the package: its .git, spike, tests and examples stay out of the image.
-COPY selfheal/selfheal /selfheal/selfheal
+COPY --from=selfheal selfheal /selfheal/selfheal
 RUN useradd --create-home valiqe && mkdir -p /data && chown valiqe /data
 USER valiqe
 VOLUME ["/data"]
