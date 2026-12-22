@@ -38,7 +38,7 @@ CMD ["python", "-m", "qeip", "worker", "--data", "/data"]
 FROM base AS portal
 EXPOSE 8080
 # jobs are queued for workers: the portal does not run them itself
-ENV QE_JOBS_RUN_HERE=0
+ENV QE_JOBS_RUN_HERE=0 QEIP_TRUSTED_PROXIES=169.254.1.1
 # The container's network address over plain HTTP: allowed only behind a proxy named in QEIP_TRUSTED_PROXIES, with
 # sign-in on (the start-up check; a test runs this command and docker-compose.yml's settings through it).
 CMD ["sh", "-c", "exec python agent/intelligence/run_platform.py --host 0.0.0.0 --port \"${PORT:-8080}\" --data /data --behind-proxy"]

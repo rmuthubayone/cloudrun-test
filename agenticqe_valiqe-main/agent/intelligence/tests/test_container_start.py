@@ -7,7 +7,7 @@ Checks:
     the documented first run: the compose file's create-admin line, then the image's command with the compose
     file's environment, starts (on the container's address, port 8765)
     before the administrator exists the start is refused, naming sign-in
-    the image alone, with no proxy named, is refused, saying to name the proxy
+    the portal image names Cloud Run's proxy and starts behind it
     misuse: another container on the compose network is no trusted proxy (its requests are refused and its
     X-Forwarded-For is not believed); the port is published on this machine only; no secret in the compose file
     or the Dockerfile's environment
@@ -146,11 +146,12 @@ class ContainerStart(unittest.TestCase):
         self.assertEqual(result, 0, result)
         self.assertEqual(started, [("0.0.0.0", self.port)])
 
-    def test_the_image_alone_names_what_is_missing(self):
+    def test_the_image_names_the_cloud_run_proxy(self):
         self.create_admin()
-        refused, started = self.start(self.image_env)
-        self.assertIn("name the proxy", refused)
-        self.assertEqual(started, [])
+        self.assertEqual(self.image_env[proxy_mode.PROXIES_ENV], "169.254.1.1")
+        result, started = self.start({**self.image_env, "PORT": "8080"})
+        self.assertEqual(result, 0, result)
+        self.assertEqual(started, [("0.0.0.0", 8080)])
 
     def test_only_the_networks_gateway_is_trusted_and_the_port_stays_on_this_machine(self):
         trusted = self.portal["environment"][proxy_mode.PROXIES_ENV]

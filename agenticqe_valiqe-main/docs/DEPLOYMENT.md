@@ -55,6 +55,8 @@ The portal listens on the `PORT` environment variable supplied by Cloud Run (808
 port mapping to container port 8765, set `PORT: "8765"` on the portal service.
 The portal is the Dockerfile's final stage, so a plain `docker build` builds the Cloud Run service image. Build a
 worker image explicitly with `--target worker`; it is not an HTTP service and should not be deployed as one.
+The Cloud Run portal image trusts the platform proxy at `169.254.1.1` for forwarded HTTPS and client-address headers.
+The local Compose service overrides this with its own network gateway.
 
 ## Workers
 Start `python -m qeip worker --data <the portal's data folder>` after turning "This server runs the jobs" off. A worker
