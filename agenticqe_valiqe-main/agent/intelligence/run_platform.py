@@ -330,7 +330,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="BayOne VALIQE server")
     parser.add_argument("--port", type=int, default=None, help="default: settings (8765), or the edition's own")
     parser.add_argument("--data", default=None, help="data folder (default agent/intelligence/data)")
-    parser.add_argument("--host", default="127.0.0.1", help="address to listen on (default this machine only)")
+    parser.add_argument("--host", default="0.0.0.0", help="address to listen on (default this machine only)")
     parser.add_argument("--cert", default=None, help="HTTPS certificate (PEM); with --key")
     parser.add_argument("--key", default=None, help="HTTPS private key (PEM); with --cert")
     parser.add_argument("--behind-proxy", action="store_true",
