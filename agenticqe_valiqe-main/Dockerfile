@@ -29,7 +29,7 @@ USER valiqe
 VOLUME ["/data"]
 
 FROM base AS portal
-EXPOSE 8080
+#EXPOSE 8080
 # jobs are queued for workers: the portal does not run them itself
 ENV QE_JOBS_RUN_HERE=0
 # The container's network address over plain HTTP: allowed only behind a proxy named in QEIP_TRUSTED_PROXIES, with
