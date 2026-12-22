@@ -45,14 +45,15 @@ its password, or a Claude API key, goes in a git-ignored `.env` file. The trial 
 portal's command and the compose file's settings through the start-up check, so the two cannot drift apart.
 
 The selfheal repository is private. The repository-root `cloudbuild.yaml` securely clones it with a GitHub
-fine-grained token from Secret Manager, then supplies it to the Dockerfile as the named `selfheal` build context.
-Create the `selfheal-github-token` Secret Manager secret with read-only Contents access to
-`BayOne-Solutions/agenticqe_selfheal`, and grant the Cloud Build trigger's service account
-`roles/secretmanager.secretAccessor` on that secret. Configure the trigger to use the repository-root
-`cloudbuild.yaml` rather than the managed source-to-Cloud-Run build. Its defaults target the existing
-`cloudrun-test` service in `us-east1`; adjust `_SERVICE` and `_REGION` substitutions if yours differ. The build
-also needs permission to push to the `cloud-run-source-deploy` Artifact Registry repository and update the
-Cloud Run service.
+fine-grained token from Secret Manager, then copies the package into the Docker build context before building. This
+works with Cloud Build's standard Docker daemon without Docker named contexts. Create the
+`selfheal-github-token` Secret Manager secret with read-only Contents access to the configured selfheal repository,
+and grant the Cloud Build trigger's service account `roles/secretmanager.secretAccessor` on that secret. Configure
+the trigger to use the repository-root `cloudbuild.yaml` rather than the managed source-to-Cloud-Run build. Its
+defaults target the existing `cloudrun-test` service in `us-east1`; adjust `_SERVICE` and `_REGION` substitutions if
+yours differ. The build also needs permission to push to the `cloud-run-source-deploy` Artifact Registry repository
+and update the Cloud Run service. For local builds, clone selfheal beside this repository and copy its `selfheal`
+package to `agenticqe_valiqe-main/selfheal/selfheal` before running `docker build`.
 
 The container sets `QEIP_HOME=/data/home`: its default `/var/lib/valiqe` is not writable by the non-root image user.
 Keep that path on a writable mounted volume when the installation state must survive instance replacement.

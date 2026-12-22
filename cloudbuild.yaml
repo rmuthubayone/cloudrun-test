@@ -14,15 +14,13 @@ steps:
           https://github.com/rmuthubayone/agenticqe_selfheal-main.git /workspace/selfheal
         test -f /workspace/selfheal/selfheal/__init__.py
         test -f /workspace/selfheal/selfheal/editors/locator_store.py
+        mkdir -p /workspace/agenticqe_valiqe-main/selfheal
+        cp -a /workspace/selfheal/selfheal /workspace/agenticqe_valiqe-main/selfheal/selfheal
 
   - name: gcr.io/cloud-builders/docker
     dir: agenticqe_valiqe-main
-    env:
-      - DOCKER_BUILDKIT=1
     args:
       - build
-      - --build-context
-      - selfheal=../selfheal
       - --target
       - portal
       - -t

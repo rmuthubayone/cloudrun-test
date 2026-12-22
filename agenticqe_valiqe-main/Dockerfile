@@ -1,8 +1,8 @@
 # BayOne VALIQE: one image, two roles (DEP-06). Not built or run in the repository's own checks.
 #
-#   docker build --build-context selfheal=../selfheal --target portal -t valiqe-portal .
-#   docker build --build-context selfheal=../selfheal --target worker -t valiqe-worker .
-#   For Cloud Build, use the repository-root cloudbuild.yaml; it fetches the private selfheal repository.
+#   docker build --target portal -t valiqe-portal .
+#   docker build --target worker -t valiqe-worker .
+#   Before building, place the selfheal package in ./selfheal/selfheal (Cloud Build does this).
 #
 # The portal listens on Cloud Run's PORT (8080 by default), behind a reverse proxy (--behind-proxy, the portal stage below).
 # Its first start needs two things, or it refuses to start and says which: the first administrator (sign-in on),
@@ -22,7 +22,7 @@ RUN pip install --require-hashes -r requirements-lock-hashes.txt
 COPY agent ./agent
 COPY VERSION ./
 # Keep the standalone selfheal package at /selfheal for the server and its jobs.
-COPY --from=selfheal selfheal /selfheal/selfheal
+COPY selfheal /selfheal/selfheal
 RUN useradd --create-home valiqe && mkdir -p /data && chown valiqe /data
 USER valiqe
 VOLUME ["/data"]
