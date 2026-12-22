@@ -101,9 +101,14 @@ class ContainerStart(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.image_env, command = dockerfile_stage("portal")
+        self.portal = compose()["services"]["portal"]
+        self.port = int(self.portal.get("environment", {}).get("PORT", "8080"))
+        if command[:2] == ["sh", "-c"]:
+            command = shlex.split(command[2].replace("${PORT:-8080}", str(self.port)))
+            self.assertEqual(command[0], "exec")
+            command = command[1:]
         self.assertEqual(command[:2], ["python", "agent/intelligence/run_platform.py"])
         self.arguments = command[2:]
-        self.portal = compose()["services"]["portal"]
 
     def start(self, environment):
         """run_platform.py with the image's arguments in that environment: 0 when it starts, else the refusal."""
@@ -127,13 +132,13 @@ class ContainerStart(unittest.TestCase):
 
     def test_the_documented_first_run_starts_with_the_images_command(self):
         self.assertEqual(self.image_env["QEIP_HOME"], "/data/home")
-        environment = {**self.image_env, **self.portal["environment"]}
+        environment = {**self.image_env, **self.portal["environment"], "PORT": str(self.port)}
         refused, _ = self.start(environment)
         self.assertIn("sign-in", refused, "no administrator yet: the start says so")
         self.create_admin()
         result, started = self.start(environment)
         self.assertEqual(result, 0, result)
-        self.assertEqual(started, [("0.0.0.0", 8765)])
+        self.assertEqual(started, [("0.0.0.0", self.port)])
 
     def test_the_image_alone_names_what_is_missing(self):
         self.create_admin()

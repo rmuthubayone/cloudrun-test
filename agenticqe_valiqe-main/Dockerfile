@@ -4,7 +4,7 @@
 #   docker build --build-context selfheal=../selfheal --target worker -t valiqe-worker .
 #   Run from this folder; the required selfheal repository is in the sibling folder ../selfheal.
 #
-# The portal listens on 8765 inside the container, behind a reverse proxy (--behind-proxy, the portal stage below).
+# The portal listens on Cloud Run's PORT (8080 by default), behind a reverse proxy (--behind-proxy, the portal stage below).
 # Its first start needs two things, or it refuses to start and says which: the first administrator (sign-in on),
 # made once with the create-admin command, and the proxy's address in QEIP_TRUSTED_PROXIES. docker-compose.yml shows
 # both for a local trial; elsewhere put a TLS reverse proxy in front and name it (docs/DEPLOYMENT.md, Containers).
@@ -29,12 +29,12 @@ USER valiqe
 VOLUME ["/data"]
 
 FROM base AS portal
-EXPOSE 8765
+EXPOSE 8080
 # jobs are queued for workers: the portal does not run them itself
 ENV QE_JOBS_RUN_HERE=0
 # The container's network address over plain HTTP: allowed only behind a proxy named in QEIP_TRUSTED_PROXIES, with
 # sign-in on (the start-up check; a test runs this command and docker-compose.yml's settings through it).
-CMD ["python", "agent/intelligence/run_platform.py", "--host", "0.0.0.0", "--port", "8765", "--data", "/data", "--behind-proxy"]
+CMD ["sh", "-c", "exec python agent/intelligence/run_platform.py --host 0.0.0.0 --port \"${PORT:-8080}\" --data /data --behind-proxy"]
 
 FROM base AS worker
 USER root

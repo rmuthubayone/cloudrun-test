@@ -51,6 +51,8 @@ correctly until it is restored. To enable it, uncomment the copy and provide the
 
 The container sets `QEIP_HOME=/data/home`: its default `/var/lib/valiqe` is not writable by the non-root image user.
 Keep that path on a writable mounted volume when the installation state must survive instance replacement.
+The portal listens on the `PORT` environment variable supplied by Cloud Run (8080 by default). For local Compose
+port mapping to container port 8765, set `PORT: "8765"` on the portal service.
 
 ## Workers
 Start `python -m qeip worker --data <the portal's data folder>` after turning "This server runs the jobs" off. A worker
