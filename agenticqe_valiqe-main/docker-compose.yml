@@ -19,7 +19,7 @@ services:
       context: .
       target: portal
     ports:
-      - "127.0.0.1:8765:8765"          # this machine only: the gateway below is trusted as its proxy
+      - "0.0.0.1:8765:8765"          # this machine only: the gateway below is trusted as its proxy
     volumes:
       - valiqe-data:/data
     networks:
