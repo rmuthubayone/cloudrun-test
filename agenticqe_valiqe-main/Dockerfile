@@ -1,6 +1,6 @@
 # BayOne VALIQE: one image, two roles (DEP-06). Not built or run in the repository's own checks.
 #
-#   docker build --build-context selfheal=../selfheal --target portal -t valiqe-portal .
+#   docker build --target portal -t valiqe-portal .
 #   docker build --build-context selfheal=../selfheal --target worker -t valiqe-worker .
 #   Run from this folder; the required selfheal repository is in the sibling folder ../selfheal.
 #
@@ -28,17 +28,17 @@ RUN useradd --create-home valiqe && mkdir -p /data && chown valiqe /data
 USER valiqe
 VOLUME ["/data"]
 
-FROM base AS portal
-#EXPOSE 8080
-# jobs are queued for workers: the portal does not run them itself
-ENV QE_JOBS_RUN_HERE=0
-# The container's network address over plain HTTP: allowed only behind a proxy named in QEIP_TRUSTED_PROXIES, with
-# sign-in on (the start-up check; a test runs this command and docker-compose.yml's settings through it).
-CMD ["sh", "-c", "exec python agent/intelligence/run_platform.py --host 0.0.0.0 --port \"${PORT:-8080}\" --data /data --behind-proxy"]
-
 FROM base AS worker
 USER root
 RUN python -m playwright install --with-deps chromium
 USER valiqe
 ENV QE_JOBS_RUN_HERE=0
 CMD ["python", "-m", "qeip", "worker", "--data", "/data"]
+
+FROM base AS portal
+EXPOSE 8080
+# jobs are queued for workers: the portal does not run them itself
+ENV QE_JOBS_RUN_HERE=0
+# The container's network address over plain HTTP: allowed only behind a proxy named in QEIP_TRUSTED_PROXIES, with
+# sign-in on (the start-up check; a test runs this command and docker-compose.yml's settings through it).
+CMD ["sh", "-c", "exec python agent/intelligence/run_platform.py --host 0.0.0.0 --port \"${PORT:-8080}\" --data /data --behind-proxy"]

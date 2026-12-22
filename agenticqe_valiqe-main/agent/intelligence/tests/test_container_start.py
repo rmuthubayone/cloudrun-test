@@ -53,6 +53,11 @@ def dockerfile_stage(stage):
     return env, stages[stage]["cmd"]
 
 
+def dockerfile_final_stage():
+    text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    return re.findall(r"^FROM\s+\S+\s+AS\s+(\w+)", text, re.MULTILINE)[-1]
+
+
 def compose():
     import yaml
     return yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
@@ -131,6 +136,7 @@ class ContainerStart(unittest.TestCase):
             self.assertEqual(run_platform.main(compose_admin_line() + ["--password-file", "-"]), 0)
 
     def test_the_documented_first_run_starts_with_the_images_command(self):
+        self.assertEqual(dockerfile_final_stage(), "portal", "plain docker build must produce the Cloud Run service")
         self.assertEqual(self.image_env["QEIP_HOME"], "/data/home")
         environment = {**self.image_env, **self.portal["environment"], "PORT": str(self.port)}
         refused, _ = self.start(environment)
