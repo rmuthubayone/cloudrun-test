@@ -1,0 +1,61 @@
+steps:
+  - name: gcr.io/cloud-builders/git
+    entrypoint: bash
+    secretEnv:
+      - SELFHEAL_GITHUB_TOKEN
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        umask 077
+        trap 'rm -f "$$HOME/.netrc"' EXIT
+        printf 'machine github.com login x-access-token password %s\n' "$$SELFHEAL_GITHUB_TOKEN" > "$$HOME/.netrc"
+        GIT_TERMINAL_PROMPT=0 git clone --depth 1 --branch '${_SELFHEAL_REF}' \
+          https://github.com/BayOne-Solutions/agenticqe_selfheal.git /workspace/selfheal
+        test -f /workspace/selfheal/selfheal/__init__.py
+        test -f /workspace/selfheal/selfheal/editors/locator_store.py
+
+  - name: gcr.io/cloud-builders/docker
+    dir: agenticqe_valiqe-main
+    env:
+      - DOCKER_BUILDKIT=1
+    args:
+      - build
+      - --build-context
+      - selfheal=../selfheal
+      - --target
+      - portal
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}:$COMMIT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}:$COMMIT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - services
+      - update
+      - ${_SERVICE}
+      - --image
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}:$COMMIT_SHA
+      - --region
+      - ${_REGION}
+      - --project
+      - $PROJECT_ID
+      - --quiet
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/$PROJECT_ID/secrets/${_SELFHEAL_SECRET}/versions/latest
+      env: SELFHEAL_GITHUB_TOKEN
+
+substitutions:
+  _REGION: us-east1
+  _SERVICE: cloudrun-test
+  _SELFHEAL_REF: main
+  _SELFHEAL_SECRET: selfheal-github-token

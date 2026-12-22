@@ -44,10 +44,15 @@ its password, or a Claude API key, goes in a git-ignored `.env` file. The trial 
 `QE_DATABASE_URL` is set there. The images are not built in the repository's automated checks; a test runs the
 portal's command and the compose file's settings through the start-up check, so the two cannot drift apart.
 
-The Dockerfile's selfheal copy is temporarily commented out to test image builds without the separate repository.
-This can allow the image build to complete, but the application requires selfheal at runtime and will not operate
-correctly until it is restored. To enable it, uncomment the copy and provide the repository as a named build context
-(`selfheal=../selfheal`) to both images (or Cloud Build's Docker command).
+The selfheal repository is private. The repository-root `cloudbuild.yaml` securely clones it with a GitHub
+fine-grained token from Secret Manager, then supplies it to the Dockerfile as the named `selfheal` build context.
+Create the `selfheal-github-token` Secret Manager secret with read-only Contents access to
+`BayOne-Solutions/agenticqe_selfheal`, and grant the Cloud Build trigger's service account
+`roles/secretmanager.secretAccessor` on that secret. Configure the trigger to use the repository-root
+`cloudbuild.yaml` rather than the managed source-to-Cloud-Run build. Its defaults target the existing
+`cloudrun-test` service in `us-east1`; adjust `_SERVICE` and `_REGION` substitutions if yours differ. The build
+also needs permission to push to the `cloud-run-source-deploy` Artifact Registry repository and update the
+Cloud Run service.
 
 The container sets `QEIP_HOME=/data/home`: its default `/var/lib/valiqe` is not writable by the non-root image user.
 Keep that path on a writable mounted volume when the installation state must survive instance replacement.

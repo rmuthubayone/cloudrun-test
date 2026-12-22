@@ -12,12 +12,13 @@
   makes the environment and installs everything below (`docs/ADMIN_GUIDE.md`, section 1).
 - **Required needs that are not from an index:** self-healing (the `selfheal` repository), VALIQE's own package. The
   server REQUIRES it (NEW-83): it writes every locator change through selfheal's locator store editor, and the portal
-  refuses to start, and the readiness check fails, in plain words, when it is not installed or too old. It is installed
-  from its own folder: no package index, no remote, never pushed. Put the repository beside this one
+  refuses to start, and the readiness check fails, in plain words, when it is not installed or too old. On a
+  developer installation, put the repository beside this one
   (`<ROOT>\selfheal`, beside the code folder), or name its folder in Administration > Settings > Self-healing (setting `selfheal.folder`;
-  the environment variable `SELFHEAL_REPO` sets that setting's default, as tests and the Dockerfile use it). That
-  setting is the one way VALIQE finds it (`agent/src/selfheal_loading.py`). A tester's machine, whose local program
-  only fetches framework files and sends results, does not need it.
+  the environment variable `SELFHEAL_REPO` sets that setting's default). That setting is the one way VALIQE finds it
+  (`agent/src/selfheal_loading.py`). The Cloud Build config fetches the private repository using a Secret Manager
+  token and passes it to the Dockerfile as a named build context. A tester's machine, whose local program only fetches
+  framework files and sends results, does not need it.
 - **Optional needs** are the other extras in `pyproject.toml` (`postgres`, `sap`, `pdf`, `loadtest`, `notify`);
   `notify` is VALIQE's own package, installed from its folder with
   `pip install -e <folder>` (no index, no remote); `pip install ".[notify]"` would install nothing, it only names it. A test fails when VALIQE imports a third-party module that is in
